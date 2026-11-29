@@ -202,6 +202,11 @@ details.card summary::-webkit-details-marker{display:none}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:var(--card);font-size:13.5px;font-weight:600;box-shadow:var(--shadow);border:2px solid transparent}
 .pill.on{border-color:var(--pri);color:var(--pri)}
+.side{display:grid;gap:1px;font-size:13px;line-height:1.5}.side span{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pairr{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding:9px 0}.pairr .pl{min-width:0;background:var(--bg);border-radius:11px;padding:8px 10px}
+.pairr .pl em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-bottom:2px}
+.tgl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding-top:4px}.tgl input{width:20px;height:20px;accent-color:var(--pri)}
+.impl .mrow{margin-bottom:8px}.btn[disabled]{opacity:.45}
 .printhead{display:none}
 @media print{
   body{background:#fff;color:#000}.top,.tabs,.fab,.noprint,.toast,.seg,.nav button{display:none!important}
@@ -230,6 +235,7 @@ details.card summary::-webkit-details-marker{display:none}
 <input type="file" id="file" accept=".json,application/json" hidden>
 
 <script src="icons.js"></script>
+<script src="import-core.js"></script>
 <script src="sms-parser.js"></script>
 <script>
 'use strict';
@@ -314,10 +320,10 @@ const toLatin = s => String(s).replace(/[٠-٩]/g, d => AR_DIG.indexOf(d)).repla
 /* ============ الحالة ============ */
 const defaults = () => ({
   tx: [], pending: [], merchants: {}, seen: [], cats: DEF_CATS.map(c => ({...c, budget: 0})),
-  set: {cur: 'ر.س', budget: 0, digits: 'latin', theme: 'auto', auto: false}, migr: ['v4', 'v4b', 'v5', 'v6', 'v7'], rec: [], maybe: [], ignored: []
+  set: {cur: 'ر.س', budget: 0, digits: 'latin', theme: 'auto', auto: false}, migr: ['v4', 'v4b', 'v5', 'v6', 'v7'], rec: [], maybe: [], ignored: [], imports: []
 });
 function migrate() {
-  S.d.maybe = S.d.maybe || []; S.d.ignored = S.d.ignored || [];
+  S.d.maybe = S.d.maybe || []; S.d.ignored = S.d.ignored || []; S.d.imports = S.d.imports || [];
   S.d.migr = S.d.migr || []; S.d.rec = S.d.rec || []; S.d.pending = S.d.pending || []; S.d.merchants = S.d.merchants || {};
   if (!S.d.migr.includes('v6') && S.d.migr.includes('v5')) {
     const have = new Set(S.d.cats.map(c => c.id));
@@ -530,14 +536,15 @@ function viewLog() {
   const f = S.f, months = [...new Set(S.d.tx.map(t => t.date.slice(0, 7)))].sort().reverse();
   let list = S.d.tx.filter(t => (!f.cat || t.cat === f.cat || (f.cat.startsWith('g:') && catOf(t.cat).group === f.cat.slice(2))) && (!f.month || t.date.startsWith(f.month)) &&
     (!f.q || (t.note + catOf(t.cat).name).includes(f.q)));
-  list.sort(tcmp);
+  list.sort(tcmp); const all = list;
+  const total = list.length, lim = S.logN || 150; if (total > lim) list = list.slice(0, lim);
   const groups = {}; list.forEach(t => (groups[t.date] ||= []).push(t));
   return `<div class="filters"><input type="search" id="q" placeholder="🔍 ابحث في الملاحظات والفئات" value="${esc(f.q)}">
     <select id="fm"><option value="">كل الشهور</option>${months.map(m => { const [y, mm] = m.split('-'); return `<option value="${m}" ${f.month === m ? 'selected' : ''}>${MONTHS[mm - 1]} ${dg(y)}</option>`; }).join('')}</select>
     ${catPickBtn('pickfc', f.cat, 'كل الفئات')}</div>
-    <div class="hint" style="color:var(--mute);font-size:13px">${dg(list.length)} عملية · المصروف ${money(sum(list))}${sum(list, 'inc') ? ' · الدخل ' + money(sum(list, 'inc')) : ''}</div>
+    <div class="hint" style="color:var(--mute);font-size:13px">${dg(all.length)} عملية · المصروف ${money(sum(all))}${sum(all, 'inc') ? ' · الدخل ' + money(sum(all, 'inc')) : ''}</div>
     ${list.length ? Object.keys(groups).map(d => `<div><div class="day"><span>${dayLabel(d)}</span><span>${money(sum(groups[d]))}</span></div>${groups[d].map(txRow).join('')}</div>`).join('') :
-      '<div class="card empty"><div class="e">🔎</div><h3>لا توجد نتائج</h3></div>'}`;
+      '<div class="card empty"><div class="e">🔎</div><h3>لا توجد نتائج</h3></div>'}${total > lim ? `<button class="btn" data-act="logmore" style="width:100%">عرض المزيد (${dg(total - lim)} متبقية)</button>` : ''}`;
 }
 
 function viewRep() {
@@ -600,6 +607,8 @@ function viewMore() {
     ${row('file-spreadsheet', 'تصدير كل العمليات (Excel / CSV)', '', 'csv')}
     ${row('save', 'نسخة احتياطية (ملف JSON)', '', 'backup')}
     ${row('download', 'استرجاع نسخة احتياطية', '', 'restore')}
+    ${row('upload', 'استيراد من ملف (Excel / CSV)', '', 'impstart')}
+    ${S.d.imports.length ? row('trash-2', 'التراجع عن آخر استيراد', dg(S.d.imports[S.d.imports.length - 1].n) + ' عملية', 'impundo') : ''}
     ${row('trash-2', 'مسح كل البيانات', '', 'wipe')}</section>
     <section class="card set"><h3>التطبيق</h3>
     ${window.__pwa ? row('smartphone', 'ثبّت التطبيق على الشاشة الرئيسية', '', 'install') : ''}
@@ -893,6 +902,9 @@ document.addEventListener('click', e => {
         S.d.rec.push({id: uid(), last: day <= n.getDate() ? `${n.getFullYear()}-${pad(n.getMonth() + 1)}` : `${pm.getFullYear()}-${pad(pm.getMonth() + 1)}`, ...rec}); }
       save(); runRecurring(); recsSheet(); render(); break; }
     case 'recdel': S.d.rec = S.d.rec.filter(r => r.id !== F.rid); save(); recsSheet(); render(); break;
+    case 'impstart': importStart(); break;
+    case 'impundo': impUndo(); break;
+    case 'logmore': S.logN = (S.logN || 150) + 150; render(); break;
     case 'goinbox': S.tab = 'inbox'; S.enter = true; render(); scrollTo(0, 0); break;
     case 'mrec': { const x = S.d.maybe.find(y => y.id === D.id); openForm(null, {...x, type: x.type || 'exp', amount: x.amount || '', cat: x.cat || 'other', date: x.date || todayStr(), time: x.time || '', note: x.merchant || ''}); break; }
     case 'grec': { const x = S.d.ignored.find(y => y.id === D.id), r = SmsParser.parseLoose(x.body, x.ts) || {}; openForm(null, {id: x.id, type: r.type || 'exp', amount: r.amount || '', cat: r.cat || 'other', date: r.date || todayStr(), time: r.time || '', merchant: r.merchant || '', note: r.merchant || ''}); break; }
@@ -1063,5 +1075,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) runR
 if ('serviceWorker' in navigator && /^https:|localhost|127\.0\.0\.1/.test(location.protocol + location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__app = {S, render};
 </script>
+<script src="import-ui.js"></script>
 </body>
 </html>
