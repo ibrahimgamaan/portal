@@ -131,6 +131,27 @@ public class MainActivity extends Activity {
                 startActivity(Intent.createChooser(s, "مشاركة الملخص"));
             } catch (Exception e) { toast("تعذّرت المشاركة"); }
         }
+        @JavascriptInterface public String saveFile(String name, String mime, String b64) {
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
+                toast("تم حفظ التقرير في التنزيلات");
+                return u.toString();
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public boolean openFile(String uri, String mime) {
+            Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (i.resolveActivity(getPackageManager()) == null) return false;
+            runOnUiThread(() -> startActivity(i)); return true;
+        }
+        @JavascriptInterface public void shareFile(String uri, String mime) {
+            Intent s = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            runOnUiThread(() -> startActivity(Intent.createChooser(s, "مشاركة التقرير")));
+        }
         @JavascriptInterface public String appVersion() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
         }

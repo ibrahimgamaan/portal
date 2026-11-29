@@ -236,6 +236,8 @@ details.card summary::-webkit-details-marker{display:none}
 
 <script src="icons.js"></script>
 <script src="import-core.js"></script>
+<script src="report-core.js"></script>
+<script src="report-pdf.js"></script>
 <script src="sms-parser.js"></script>
 <script>
 'use strict';
@@ -586,7 +588,7 @@ function viewRep() {
         <div class="bar ${bp >= 100 ? 'bad' : bp >= 80 ? 'warn' : ''}"><i style="width:${b ? Math.min(bp, 100) : c.v / cats[0].v * 100}%;background:${bp >= 100 ? '' : c.color}"></i></div>${b ? `<span class="hint">الميزانية ${num(b, 0)} · ${bp >= 100 ? 'تجاوزتها' : 'المتبقي ' + num(b - c.v, 0)}</span>` : ''}</div>`; }).join('')}</div></div></section>` : ''}
     ${chart ? `<section class="card"><h3>${mode === 'year' ? 'المصروف الشهري' : 'المصروف اليومي'}</h3>${chart}</section>` : ''}
     ${biggest.length ? `<section><div class="day"><span>أكبر ${dg(biggest.length)} مصروفات</span></div>${biggest.map(txRow).join('')}</section>` : ''}
-    <div class="btns noprint"><button class="btn p" data-act="print">${ic('file-spreadsheet', 18)} PDF</button><button class="btn" data-act="csvp">${ic('download', 18)} Excel</button><button class="btn" data-act="shareimg">${ic('share-2', 18)} صورة</button></div>`}`;
+    <div class="btns noprint"><button class="btn p" data-act="repexport">${ic('file-spreadsheet', 18)} تصدير تقرير (Excel / PDF)</button><button class="btn" data-act="shareimg">${ic('share-2', 18)} صورة</button><button class="btn" data-act="print">${ic('receipt', 18)} طباعة</button></div>`}`;
 }
 
 function viewMore() {
@@ -604,7 +606,8 @@ function viewMore() {
     ${row('repeat', 'المصاريف المتكررة', dg(S.d.rec.length) + ' بند', 'recs')}
     ${row('tags', 'إدارة الفئات', dg(S.d.cats.length) + ' فئة', 'cats')}</section>
     <section class="card set"><h3>البيانات والنسخ الاحتياطي</h3>
-    ${row('file-spreadsheet', 'تصدير كل العمليات (Excel / CSV)', '', 'csv')}
+    ${row('chart-column', 'تقرير مفصّل (Excel / PDF) لأي فترة', '', 'rptstart')}
+    ${row('file-spreadsheet', 'تصدير كل العمليات (CSV)', '', 'csv')}
     ${row('save', 'نسخة احتياطية (ملف JSON)', '', 'backup')}
     ${row('download', 'استرجاع نسخة احتياطية', '', 'restore')}
     ${row('upload', 'استيراد من ملف (Excel / CSV)', '', 'impstart')}
@@ -902,6 +905,8 @@ document.addEventListener('click', e => {
         S.d.rec.push({id: uid(), last: day <= n.getDate() ? `${n.getFullYear()}-${pad(n.getMonth() + 1)}` : `${pm.getFullYear()}-${pad(pm.getMonth() + 1)}`, ...rec}); }
       save(); runRecurring(); recsSheet(); render(); break; }
     case 'recdel': S.d.rec = S.d.rec.filter(r => r.id !== F.rid); save(); recsSheet(); render(); break;
+    case 'repexport': reportStart({mode: S.rep.mode, ref: S.rep.ref}); break;
+    case 'rptstart': reportStart(); break;
     case 'impstart': importStart(); break;
     case 'impundo': impUndo(); break;
     case 'logmore': S.logN = (S.logN || 150) + 150; render(); break;
@@ -1076,5 +1081,6 @@ if ('serviceWorker' in navigator && /^https:|localhost|127\.0\.0\.1/.test(locati
 window.__app = {S, render};
 </script>
 <script src="import-ui.js"></script>
+<script src="report-ui.js"></script>
 </body>
 </html>
