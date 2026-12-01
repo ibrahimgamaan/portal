@@ -587,7 +587,7 @@ function viewRep() {
   return `<div class="printhead"><div class="ph">${LOGO}<div><h2>تقرير المصاريف · ${title}</h2><p>تاريخ الإصدار ${dayLabel(todayStr())}</p></div></div></div>
     <div class="seg noprint">${[['day','يومي'],['week','أسبوعي'],['month','شهري'],['year','سنوي']].map(([k, l]) => `<button data-mode="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <div class="nav"><button data-shift="1" aria-label="التالي">›</button><div class="lb">${title}<small>${sub}</small></div><button data-shift="-1" aria-label="السابق">‹</button></div>
-    ${!cur.length ? '<div class="card empty"><div class="e">📭</div><h3>لا توجد عمليات في هذه الفترة</h3></div>' : `
+    ${!cur.length ? `<div class="card empty"><div class="e">📭</div><h3>لا توجد عمليات في هذه الفترة</h3><p style="margin:0">تستطيع تصدير تقرير لأي فترة أخرى.</p></div><div class="btns noprint"><button class="btn p" data-act="repexport">${ic('file-spreadsheet', 18)} تصدير تقرير (Excel / PDF)</button></div>` : `
     <div class="grid2">${kpi('إجمالي المصروفات', money(spent), pctBadge(spent, pspent))}${kpi('إجمالي الدخل', money(inc))}
       ${kpi('الصافي', `<span style="color:var(--${inc - spent >= 0 ? 'inc' : 'exp'})">${money(inc - spent)}</span>`)}${kpi(avgLabel, money(avg))}
       ${kpi('عدد العمليات', dg(exps.length))}${kpi('أكبر مصروف', biggest[0] ? money(biggest[0].amount) : '—')}</div>
