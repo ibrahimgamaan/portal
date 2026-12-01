@@ -8,6 +8,7 @@
   const EXP = /(شراء|مشتريات|سحب|خصم|دفع|سداد|حوالة\s*صادرة|تحويل\s*صادر|حوالة\s*محلية|فاتورة|اشتراك|purchase|pos|withdraw|debit|paid|payment|sent|transfer|outgoing|bill\s*pay|atm|online|sadad)/i;
   const INC = /(إيداع|ايداع|حوالة\s*واردة|تحويل\s*وارد|راتب|استلام|استرداد|credited|deposit|received|refund|salary|incoming)/i;
   const CATS = [
+    ['parking', /(مواقف|موقف\s*سيار|parking|park\s*(?:&|and)\s*ride|\bqpark\b)/i],
     ['carwash', /(غسيل\s*سيارات|غسيل\s*السيارات|مغسلة\s*سيارات|تلميع|car\s*wash|carwash|كار\s*واش)/i],
     ['gov', /(أبشر|ابشر|جوازات|وزارة|بلدية|absher|moi\b|passport|municipal|توثيق|ناجز|najiz|قوى|muqeem|مقيم)/i],
     ['tech', /(إكسترا|اكسترا|extra\b|جرير|jarir|apple\s*store|samsung|الكترونيات|إلكترونيات|electronics|xcite|اكس سايت|stc\s*shop|جوال|mobile\s*shop)/i],
@@ -28,7 +29,7 @@
     ['care', /(صالون|حلاق|حلاقة|عطور|عطر|عناية|مستحضرات|salon|barber|spa\b|perfume|beauty|sephora|nice\s*one|نايس ون|cosmetic)/i],
     ['food', /(شاورما|شعبيات|مخبز|حلويات|فلافل|مشاوي|عصير|shawerma|shawarma|shabyat|folwat|bakery|sweets|juice|grill|rest(?:au|u)r|falafel|مطعم|مطاعم|كافيه|كوفي|قهوة|ستاربكس|برجر|بيتزا|هنقرستيشن|جاهز|كودو|هرفي|البيك|دومينوز|ماكدونالد|coffee|cafe|restaurant|kudu|herfy|albaik|starbucks|hungerstation|jahez|mcdonald|burger|dunkin|tim hortons)/i],
     ['groc', /(بنده|الدانوب|التميمي|نستو|كارفور|بقالة|سوبرماركت|هايبر|لولو|العثيم|panda|danube|tamimi|nesto|carrefour|lulu|othaim|grocery|supermarket|hyper)/i],
-    ['trans', /(ساسكو|أدنوك|ادنوك|وقود|بنزين|محطة|الدريس|petrol|sasco|aldrees|fuel|parking|مواقف|بولت|bolt)/i],
+    ['trans', /(ساسكو|أدنوك|ادنوك|وقود|بنزين|محطة|الدريس|petrol|sasco|aldrees|fuel|بولت|bolt)/i],
     ['elec', /(كهرباء|السعودية\s*للكهرباء|saudi\s*electricity|electric|\bsec\b)/i],
     ['water', /(مياه|المياه\s*الوطنية|\bnwc\b|water\s*bill|\bwater\b)/i],
     ['telecom', /(stc|زين|موبايلي|سلام|اتصالات|إنترنت|انترنت|فايبر|mobily|zain|salam|internet|fiber|fibre|telecom)/i],

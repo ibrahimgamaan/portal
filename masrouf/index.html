@@ -278,6 +278,7 @@ const DEF_CATS = [
   {id:'carwash',group:'trans',name:'غسيل السيارة',icon:'sparkles',color:'#22d3ee'},
   {id:'carins',group:'trans',name:'تأمين السيارة',icon:'shield-check',color:'#1e40af'},
   {id:'taxi',group:'trans',name:'أجرة ومواصلات',icon:'car-taxi-front',color:'#f59e0b'},
+  {id:'parking',group:'trans',name:'أجرة مواقف سيارات',icon:'square-parking',color:'#0e7490'},
   {id:'fines',group:'trans',name:'سداد مخالفات',icon:'triangle-alert',color:'#dc2626'},
   {id:'parentm',group:'parents',name:'المصروف الشهري للأهل',icon:'hand-coins',color:'#0891b2'},
   {id:'parente',group:'parents',name:'مناسبات الأهل',icon:'party-popper',color:'#c026d3'},
@@ -322,7 +323,7 @@ const toLatin = s => String(s).replace(/[٠-٩]/g, d => AR_DIG.indexOf(d)).repla
 /* ============ الحالة ============ */
 const defaults = () => ({
   tx: [], pending: [], merchants: {}, seen: [], cats: DEF_CATS.map(c => ({...c, budget: 0})),
-  set: {cur: 'ر.س', budget: 0, digits: 'latin', theme: 'auto', auto: false}, migr: ['v4', 'v4b', 'v5', 'v6', 'v7'], rec: [], maybe: [], ignored: [], imports: []
+  set: {cur: 'ر.س', budget: 0, digits: 'latin', theme: 'auto', auto: false}, migr: ['v4', 'v4b', 'v5', 'v6', 'v7', 'v8'], rec: [], maybe: [], ignored: [], imports: []
 });
 function migrate() {
   S.d.maybe = S.d.maybe || []; S.d.ignored = S.d.ignored || []; S.d.imports = S.d.imports || [];
@@ -344,6 +345,14 @@ function migrate() {
     }
     S.d.migr.push('v7');
   }
+  if (!S.d.migr.includes('v8') && S.d.migr.includes('v7')) {
+    // إضافة فقط، ولا تتكرر إن كان المستخدم أضاف فئة بنفس الاسم
+    if (!S.d.cats.some(c => c.id === 'parking' || ImportCore.nrm(c.name) === ImportCore.nrm('أجرة مواقف سيارات'))) {
+      const i = S.d.cats.findIndex(c => c.id === 'taxi');
+      S.d.cats.splice(i < 0 ? Math.max(S.d.cats.length - 1, 0) : i + 1, 0, {...DEF_CATS.find(x => x.id === 'parking'), budget: 0});
+    }
+    S.d.migr.push('v8');
+  }
   if (!S.d.migr.includes('v5') && S.d.migr.includes('v4')) {
     S.d.cats.forEach(c => { const d = DEF_CATS.find(x => x.id === c.id); if (d && !ICON_SVG[c.icon]) c.icon = d.icon; });
     S.d.migr.push('v5');
@@ -360,7 +369,7 @@ function migrate() {
   const out = DEF_CATS.map(d => byId[d.id] ? {...byId[d.id], name: d.name, group: d.group} : {...d, budget: 0});
   const custom = old.filter(c => !ids.includes(c.id) && !REMOVED[c.id]).map(c => ({...c, group: c.group || 'other'}));
   out.splice(out.length - 1, 0, ...custom);
-  S.d.cats = out; S.d.migr = ['v2', 'v3', 'v4', 'v4b', 'v5', 'v6', 'v7'];
+  S.d.cats = out; S.d.migr = ['v2', 'v3', 'v4', 'v4b', 'v5', 'v6', 'v7', 'v8'];
 }
 let S = {tab: 'home', rep: {mode: 'month', ref: new Date(), by: 'cat'}, f: {q: '', cat: '', month: ''}, d: defaults()};
 function load() {

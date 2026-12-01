@@ -70,3 +70,12 @@ On: 2026-11-14 18:35:13
 في 15/11/2026 10:22
 الرصيد: 1,000 SAR
 #end
+#parse amount=5|merchant=Riyadh Parking Co|cat=parking|ts=2026-12-01T10:00:00
+POS Purchase
+Amount: SAR 5.00
+At: Riyadh Parking Co
+On: 2026-12-01 09:40:00
+#end
+#parse amount=7|cat=parking|ts=2026-12-01T10:00:00
+شراء بمبلغ 7 ريال لدى مواقف الراجحي مول
+#end
